@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Cricket Game</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #061b13, #123c28);
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+h1 {
+    color: #ffd700;
+    margin: 15px;
+    font-size: 36px;
+}
+
+.container {
+    max-width: 650px;
+    margin: 20px auto;
+    background: #164b32;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px #0008;
+}
+
+.scoreboard {
+    background: #09291c;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.score {
+    font-size: 42px;
+    color: #ffd700;
+    font-weight: bold;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.stat {
+    font-size: 17px;
+}
+
+.field {
+    height: 180px;
+    background: #328b45;
+    border-radius: 100px;
+    margin: 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 65px;
+    border: 5px solid #9be36c;
+}
+
+.message {
+    font-size: 21px;
+    min-height: 55px;
+    margin: 15px;
+    color: #ffe680;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+button {
+    padding: 18px 10px;
+    border: none;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #ffd700;
+    color: #12301d;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: white;
+    transform: scale(1.05);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.restart {
+    background: #ff7043;
+    color: white;
+    margin-top: 20px;
+    width: 100%;
+}
+
+.result {
+    font-size: 24px;
+    color: #ffd700;
+    margin: 15px;
+}
+
+@media(max-width: 450px) {
+    h1 { font-size: 27px; }
+    .container { padding: 15px; }
+    button { font-size: 17px; padding: 15px 5px; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏏 SUPER CRICKET 🏏</h1>
+
+<div class="container">
+
+    <div class="scoreboard">
+        <p>YOUR SCORE</p>
+        <div class="score" id="score">0 / 0</div>
+
+        <div class="stats">
+            <div class="stat">
+                Overs: <b id="overs">0.0</b>
+            </div>
+            <div class="stat">
+                Target: <b id="target">30</b>
+            </div>
+            <div class="stat">
+                Balls Left: <b id="ballsLeft">18</b>
+            </div>
+        </div>
+    </div>
+
+    <div class="field" id="field">
+        🏏
+    </div>
+
+    <div class="message" id="message">
+        Welcome! Choose your shot to start batting.
+    </div>
+
+    <h3>SELECT YOUR SHOT</h3>
+    <br>
+
+    <div class="buttons">
+        <button onclick="play(1)">1 RUN</button>
+        <button onclick="play(2)">2 RUNS</button>
+        <button onclick="play(3)">3 RUNS</button>
+        <button onclick="play(4)">4 RUNS</button>
+        <button onclick="play(6)">6 RUNS</button>
+        <button onclick="play(0)">DEFEND</button>
+    </div>
+
+    <div class="result" id="result"></div>
+
+    <button class="restart" onclick="restartGame()">
+        🔄 RESTART MATCH
+    </button>
+
+</div>
+
+<script>
+let runs = 0;
+let wickets = 0;
+let balls = 0;
+let target = 30;
+let maxBalls = 18;
+let gameOver = false;
+
+function play(shot) {
+
+    if (gameOver) return;
+
+    let ball = Math.random();
+
+    let outcome;
+
+    // Bowling outcome
+    if (ball < 0.15) {
+        outcome = "WICKET";
+    } else if (ball < 0.30) {
+        outcome = "DOT";
+    } else if (ball < 0.48) {
+        outcome = 1;
+    } else if (ball < 0.65) {
+        outcome = 2;
+    } else if (ball < 0.78) {
+        outcome = 3;
+    } else if (ball < 0.91) {
+        outcome = 4;
+    } else {
+        outcome = 6;
+    }
+
+    balls++;
+
+    if (outcome === "WICKET") {
+        wickets++;
+        document.getElementById("message").innerText =
+            "💥 OUT! You lost a wicket!";
+        document.getElementById("field").innerText = "💥";
+    }
+
+    else if (outcome === "DOT") {
+        document.getElementById("message").innerText =
+            "🛡️ Dot ball! No runs.";
+        document.getElementById("field").innerText = "🏏";
+    }
+
+    else {
+        if (shot === 0) {
+            document.getElementById("message").innerText =
+                "🛡️ You defended the ball!";
+        } else {
+            runs += outcome;
+            document.getElementById("message").innerText =
+                "🔥 You scored " + outcome + " runs!";
+        }
+
+        document.getElementById("field").innerText =
+            outcome === 6 ? "🚀 SIX!" :
+            outcome === 4 ? "🏆 FOUR!" : "🏏";
+    }
+
+    updateScore();
+    checkGame();
+}
+
+function updateScore() {
+    document.getElementById("score").innerText =
+        runs + " / " + wickets;
+
+    document.getElementById("overs").innerText =
+        Math.floor(balls / 6) + "." + (balls % 6);
+
+    document.getElementById("ballsLeft").innerText =
+        maxBalls - balls;
+}
+
+function checkGame() {
+
+    if (runs >= target) {
+        endGame("🏆 YOU WON THE MATCH!");
+    }
+
+    else if (wickets >= 5 || balls >= maxBalls) {
+        if (runs === target) {
+            endGame("🤝 MATCH TIED!");
+        } else {
+            endGame("😢 YOU LOST THE MATCH!");
+        }
+    }
+}
+
+function endGame(message) {
+    gameOver = true;
+    document.getElementById("result").innerText = message;
+    document.getElementById("message").innerText =
+        "Final Score: " + runs + "/" + wickets;
+
+    document.querySelectorAll(".buttons button")
+        .forEach(button => button.disabled = true);
+}
+
+function restartGame() {
+    runs = 0;
+    wickets = 0;
+    balls = 0;
+    gameOver = false;
+
+    document.getElementById("result").innerText = "";
+    document.getElementById("message").innerText =
+        "Match started! Choose your shot.";
+
+    document.getElementById("field").innerText = "🏏";
+
+    document.querySelectorAll(".buttons button")
+        .forEach(button => button.disabled = false);
+
+    updateScore();
+}
+
+updateScore();
+</script>
+
+</body>
+</html>
